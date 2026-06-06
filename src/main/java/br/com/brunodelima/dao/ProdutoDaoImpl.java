@@ -1,6 +1,7 @@
 package br.com.brunodelima.dao;
 
 import br.com.brunodelima.infra.JPAUtil;
+import br.com.brunodelima.infra.LogOperacao;
 import br.com.brunodelima.model.Estoque;
 import br.com.brunodelima.model.Produto;
 import jakarta.persistence.EntityManager;
@@ -8,18 +9,18 @@ import java.util.List;
 
 public class ProdutoDaoImpl implements IProdutoDao {
 
+    private final LogDao logDao = new LogDao();
+
     @Override
     public String salvar(Produto produto) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
             em.getTransaction().begin();
             em.persist(produto);
-
-            // Cria estoque zerado automaticamente
             Estoque estoque = new Estoque(produto, 0);
             em.persist(estoque);
-
             em.getTransaction().commit();
+            logDao.salvar(new LogOperacao("SALVAR", "Produto", "Produto salvo: " + produto.getNome()));
             return "Produto salvo com sucesso: " + produto.getNome();
         } catch (Exception e) {
             em.getTransaction().rollback();
@@ -36,6 +37,7 @@ public class ProdutoDaoImpl implements IProdutoDao {
             em.getTransaction().begin();
             em.merge(produto);
             em.getTransaction().commit();
+            logDao.salvar(new LogOperacao("ATUALIZAR", "Produto", "Produto atualizado: " + produto.getNome()));
             return "Produto atualizado com sucesso: " + produto.getNome();
         } catch (Exception e) {
             em.getTransaction().rollback();
@@ -54,6 +56,7 @@ public class ProdutoDaoImpl implements IProdutoDao {
             if (produto == null) return "Nenhum produto encontrado com nome: " + nome;
             em.remove(em.merge(produto));
             em.getTransaction().commit();
+            logDao.salvar(new LogOperacao("EXCLUIR", "Produto", "Produto excluído: " + nome));
             return "Produto excluído com sucesso.";
         } catch (Exception e) {
             em.getTransaction().rollback();

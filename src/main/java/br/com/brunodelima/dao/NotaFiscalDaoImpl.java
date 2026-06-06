@@ -1,11 +1,14 @@
 package br.com.brunodelima.dao;
 
 import br.com.brunodelima.infra.JPAUtil;
+import br.com.brunodelima.infra.LogOperacao;
 import br.com.brunodelima.model.NotaFiscal;
 import jakarta.persistence.EntityManager;
 import java.util.List;
 
 public class NotaFiscalDaoImpl implements INotaFiscalDao {
+
+    private final LogDao logDao = new LogDao();
 
     @Override
     public String salvar(NotaFiscal notaFiscal) {
@@ -14,6 +17,7 @@ public class NotaFiscalDaoImpl implements INotaFiscalDao {
             em.getTransaction().begin();
             em.persist(notaFiscal);
             em.getTransaction().commit();
+            logDao.salvar(new LogOperacao("SALVAR", "NotaFiscal", "Nota fiscal salva: " + notaFiscal.getNumero()));
             return "Nota fiscal salva com sucesso: " + notaFiscal.getNumero();
         } catch (Exception e) {
             em.getTransaction().rollback();
@@ -32,6 +36,7 @@ public class NotaFiscalDaoImpl implements INotaFiscalDao {
             if (nota == null) return "Nenhuma nota encontrada com número: " + numero;
             em.remove(em.merge(nota));
             em.getTransaction().commit();
+            logDao.salvar(new LogOperacao("EXCLUIR", "NotaFiscal", "Nota fiscal excluída: " + numero));
             return "Nota fiscal excluída com sucesso.";
         } catch (Exception e) {
             em.getTransaction().rollback();
