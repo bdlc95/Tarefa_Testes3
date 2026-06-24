@@ -23,3 +23,26 @@ Extensão de um sistema de vendas que combina persistência relacional (PostgreS
 - 14 testes unitários automatizados com JUnit 5
 
 ## Estrutura de persistência
+Operação (SALVAR / ATUALIZAR / EXCLUIR)
+
+↓                    ↓
+
+PostgreSQL             MongoDB
+
+(dados da venda)     (log da operação)
+
+## Como executar
+
+**Pré-requisitos:** Java 21, Maven, PostgreSQL, MongoDB
+
+```bash
+# Clone o repositório
+git clone https://github.com/bdlc95/Tarefa_Testes3.git
+
+# Configure as conexões no persistence.xml (JPA) e no MongoConfig
+# PostgreSQL: banco sistema_vendas
+# MongoDB: banco sistema_vendas_logs
+
+# Execute os testes
+./mvnw test
+```
